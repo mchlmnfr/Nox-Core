@@ -8,4 +8,5 @@
 - Modules that can be installed, enabled and disabled.
 - Settings with module defaults, project overrides, limits and saved values.
 - Permission checks on every route, audit log, encrypted passwords in the environment file.
+- Double-click setup for a local trial on Windows.
 - Start page, health check and error pages.

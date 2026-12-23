@@ -9,3 +9,4 @@
 /.phpunit.cache/
 .idea/
 .vscode/
+/writable/setup-complete.txt

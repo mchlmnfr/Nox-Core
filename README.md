@@ -13,7 +13,16 @@ A reusable foundation for secure enterprise applications: settings, modules, per
 
 PHP 8.1 no longer receives security updates. See [SECURITY.md](SECURITY.md).
 
-## Install
+## Try it on Windows
+
+The ready-to-use ZIP already holds every package and security fix, so it needs no Composer or Git. WampServer with PHP 8.1 and PostgreSQL must be installed.
+
+1. Extract it outside the `www` folder, for example to `C:\NoxCore`.
+2. Double-click `start-local.bat` and type the PostgreSQL administrator password when asked. The first start creates a database named `nox_core`.
+
+The trial runs at http://localhost:8080 in development mode, without Apache. It connects as the schema owner, so use it only on your own computer. This file is not tested on Windows yet.
+
+## Install on a server
 
 These steps were tested on Linux containers. They are not tested on Windows with WAMP yet.
 
