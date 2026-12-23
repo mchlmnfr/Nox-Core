@@ -1,0 +1,69 @@
+diff --git a/system/Validation/StrictRules/FileRules.php b/system/Validation/StrictRules/FileRules.php
+index b6d4fdb..d381f4f 100644
+--- a/system/Validation/StrictRules/FileRules.php
++++ b/system/Validation/StrictRules/FileRules.php
+@@ -15,6 +15,7 @@ namespace CodeIgniter\Validation\StrictRules;
+ 
+ use CodeIgniter\Exceptions\InvalidArgumentException;
+ use CodeIgniter\HTTP\CLIRequest;
++use CodeIgniter\HTTP\Files\UploadedFile;
+ use CodeIgniter\HTTP\IncomingRequest;
+ use CodeIgniter\HTTP\RequestInterface;
+ use Config\Mimes;
+@@ -150,6 +151,10 @@ class FileRules
+             if (mb_strpos($type, 'image') !== 0) {
+                 return false;
+             }
++
++            if ($this->hasInvalidImageClientExtension($file)) {
++                return false;
++            }
+         }
+ 
+         return true;
+@@ -182,6 +187,10 @@ class FileRules
+             if (! in_array($file->getMimeType(), $params, true)) {
+                 return false;
+             }
++
++            if ($this->hasMismatchedClientExtension($file)) {
++                return false;
++            }
+         }
+ 
+         return true;
+@@ -321,4 +330,34 @@ class FileRules
+ 
+         return true;
+     }
++
++    /**
++     * Reject filenames with non-empty extensions that are not image types.
++     */
++    private function hasInvalidImageClientExtension(UploadedFile $file): bool
++    {
++        $clientExtension = trim(strtolower($file->getClientExtension()), '. ');
++
++        if ($clientExtension === '') {
++            return false;
++        }
++
++        $type = Mimes::guessTypeFromExtension($clientExtension) ?? '';
++
++        return mb_strpos($type, 'image') !== 0;
++    }
++
++    /**
++     * Reject filenames with non-empty extensions that do not match the detected content.
++     */
++    private function hasMismatchedClientExtension(UploadedFile $file): bool
++    {
++        $clientExtension = trim(strtolower($file->getClientExtension()), '. ');
++
++        if ($clientExtension === '') {
++            return false;
++        }
++
++        return $file->guessExtension() !== $clientExtension;
++    }
+ }

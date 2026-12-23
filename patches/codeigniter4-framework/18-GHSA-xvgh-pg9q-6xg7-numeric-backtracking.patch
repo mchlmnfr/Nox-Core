@@ -1,0 +1,36 @@
+diff --git a/system/Validation/FormatRules.php b/system/Validation/FormatRules.php
+index 4ae7a72..caa6088 100644
+--- a/system/Validation/FormatRules.php
++++ b/system/Validation/FormatRules.php
+@@ -22,6 +22,11 @@ use DateTime;
+  */
+ class FormatRules
+ {
++    /**
++     * Possessive quantifiers prevent backtracking over long invalid digit strings.
++     */
++    private const NUMERIC_DECIMAL_PATTERN = '/\A[-+]?(?:\d*+\.)?+\d++\z/';
++
+     /**
+      * Alpha
+      *
+@@ -156,8 +161,7 @@ class FormatRules
+             $str = (string) $str;
+         }
+ 
+-        // @see https://regex101.com/r/HULifl/2/
+-        return (bool) preg_match('/\A[-+]?\d{0,}\.?\d+\z/', $str);
++        return (bool) preg_match(self::NUMERIC_DECIMAL_PATTERN, $str);
+     }
+ 
+     /**
+@@ -227,8 +231,7 @@ class FormatRules
+             $str = (string) $str;
+         }
+ 
+-        // @see https://regex101.com/r/bb9wtr/2
+-        return (bool) preg_match('/\A[\-+]?\d*\.?\d+\z/', $str);
++        return (bool) preg_match(self::NUMERIC_DECIMAL_PATTERN, $str);
+     }
+ 
+     /**

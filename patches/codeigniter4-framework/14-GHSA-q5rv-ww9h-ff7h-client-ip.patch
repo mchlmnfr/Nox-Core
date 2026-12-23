@@ -1,0 +1,121 @@
+diff --git a/system/HTTP/RequestTrait.php b/system/HTTP/RequestTrait.php
+index 4570cfa..424a3f8 100644
+--- a/system/HTTP/RequestTrait.php
++++ b/system/HTTP/RequestTrait.php
+@@ -85,67 +85,7 @@ trait RequestTrait
+ 
+         // @TODO Extract all this IP address logic to another class.
+         foreach ($proxyIPs as $proxyIP => $header) {
+-            // Check if we have an IP address or a subnet
+-            if (! str_contains($proxyIP, '/')) {
+-                // An IP address (and not a subnet) is specified.
+-                // We can compare right away.
+-                if ($proxyIP === $this->ipAddress) {
+-                    $spoof = $this->getClientIP($header);
+-
+-                    if ($spoof !== null) {
+-                        $this->ipAddress = $spoof;
+-                        break;
+-                    }
+-                }
+-
+-                continue;
+-            }
+-
+-            // We have a subnet ... now the heavy lifting begins
+-            if (! isset($separator)) {
+-                $separator = $ipValidator($this->ipAddress, 'ipv6') ? ':' : '.';
+-            }
+-
+-            // If the proxy entry doesn't match the IP protocol - skip it
+-            if (! str_contains($proxyIP, $separator)) {
+-                continue;
+-            }
+-
+-            // Convert the REMOTE_ADDR IP address to binary, if needed
+-            if (! isset($ip, $sprintf)) {
+-                if ($separator === ':') {
+-                    // Make sure we're having the "full" IPv6 format
+-                    $ip = explode(':', str_replace('::', str_repeat(':', 9 - substr_count($this->ipAddress, ':')), $this->ipAddress));
+-
+-                    for ($j = 0; $j < 8; $j++) {
+-                        $ip[$j] = intval($ip[$j], 16);
+-                    }
+-
+-                    $sprintf = '%016b%016b%016b%016b%016b%016b%016b%016b';
+-                } else {
+-                    $ip      = explode('.', $this->ipAddress);
+-                    $sprintf = '%08b%08b%08b%08b';
+-                }
+-
+-                $ip = vsprintf($sprintf, $ip);
+-            }
+-
+-            // Split the netmask length off the network address
+-            sscanf($proxyIP, '%[^/]/%d', $netaddr, $masklen);
+-
+-            // Again, an IPv6 address is most likely in a compressed form
+-            if ($separator === ':') {
+-                $netaddr = explode(':', str_replace('::', str_repeat(':', 9 - substr_count($netaddr, ':')), $netaddr));
+-
+-                for ($i = 0; $i < 8; $i++) {
+-                    $netaddr[$i] = intval($netaddr[$i], 16);
+-                }
+-            } else {
+-                $netaddr = explode('.', $netaddr);
+-            }
+-
+-            // Convert to binary and finally compare
+-            if (strncmp($ip, vsprintf($sprintf, $netaddr), $masklen) === 0) {
++            if ($this->checkIPAgainstProxy($this->ipAddress, (string) $proxyIP)) {
+                 $spoof = $this->getClientIP($header);
+ 
+                 if ($spoof !== null) {
+@@ -171,23 +111,37 @@ trait RequestTrait
+             new FormatRules(),
+             'valid_ip',
+         ];
+-        $spoof     = null;
+         $headerObj = $this->header($header);
+ 
+-        if ($headerObj !== null) {
+-            $spoof = $headerObj->getValue();
++        if (! $headerObj instanceof Header) {
++            return null;
++        }
++
++        $clientIP = null;
++
++        // Only the rightmost entries can be vouched for by the trusted proxy.
++        foreach (array_reverse(explode(',', $headerObj->getValueLine())) as $ip) {
++            $clientIP = trim($ip, " \t");
+ 
+-            // Some proxies typically list the whole chain of IP
+-            // addresses through which the client has reached us.
+-            // e.g. client_ip, proxy_ip1, proxy_ip2, etc.
+-            sscanf($spoof, '%[^,]', $spoof);
++            if (! $ipValidator($clientIP)) {
++                // Skipping an invalid entry could expose an attacker-supplied prefix.
++                return null;
++            }
+ 
+-            if (! $ipValidator($spoof)) {
+-                $spoof = null;
++            foreach ($this->config->proxyIPs as $proxyIP => $proxyHeader) {
++                if (
++                    strcasecmp($proxyHeader, $header) === 0
++                    && $this->checkIPAgainstProxy($clientIP, (string) $proxyIP)
++                ) {
++                    continue 2;
++                }
+             }
++
++            return $clientIP;
+         }
+ 
+-        return $spoof;
++        // Preserve the earliest address when the whole chain consists of trusted proxies.
++        return $clientIP;
+     }
+ 
+     /**

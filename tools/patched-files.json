@@ -1,0 +1,18 @@
+{
+    "system/BaseModel.php": "9a556101a5bcb70aacaa7b7594c4663eb3afe937beea3a9f20618333e425ccdd",
+    "system/Cache/Handlers/FileHandler.php": "5e537c15953c92c4d096a328a894a8e98d383d8ff8fd8a22fcf0a35cb7e47d57",
+    "system/Database/Query.php": "08afd3d74b7c4bebcf521445ee497d81673539ddc33c42cf3eaebf2390211ef3",
+    "system/Email/Email.php": "21246d0848792dadf8d60198cd17e80075f49499ed715df47feb31a0efef29dd",
+    "system/HTTP/CURLRequest.php": "a5370a86d0e8fa4ea1000319d9e7a1c47643eddfcf274428359640c9f0f78886",
+    "system/HTTP/Files/UploadedFile.php": "102565dec432c4e8fd9d38befb7e62598fc3bc2a0a0ff898201b3ecc4bc486d6",
+    "system/HTTP/IncomingRequest.php": "d42314ebd058a8b3f2fe336ade0a38bb0d15d77c66093dae38e5c63123d1c7af",
+    "system/HTTP/RequestTrait.php": "feac121d27e3843c65dd014ae8163a50a533437d58c43f1f039dac14aa1350ae",
+    "system/HTTP/SiteURIFactory.php": "2ca5717798ebe8b8de39ab02b0cf2a3fa0b8a097402dbaf88547f6ff909721c2",
+    "system/HTTP/URI.php": "e3571892217226f30f70713d3fea4c71f0f9c67d7e4a13220efad8831a73cf11",
+    "system/Helpers/security_helper.php": "f59843361aa6feeda2eb4b4d431c554992911ef762813f8e5f9c94af626d12fc",
+    "system/Model.php": "4b38bdb7629a69d3733548c422ae24e7e6bd3efddff96245af193a34b4683deb",
+    "system/Validation/DotArrayFilter.php": "8ee11098aaa3e0cfe6a14024be63e9d02e7b5c5d5954cd94664db07c88263a50",
+    "system/Validation/FormatRules.php": "c37282f8496ab407c9b4c205d15dc61e340dc1fb9739a50bd70900ca9747d6bb",
+    "system/Validation/StrictRules/FileRules.php": "2e05fdd87a7721a7394b2d6ff8babe254542684720127eccb3d4544b1ef5bd0f",
+    "system/Validation/Validation.php": "36142e9eca4eb6b10750c53130ff1fee079b6bfd1a8152c1b47f68c997a1cabf"
+}

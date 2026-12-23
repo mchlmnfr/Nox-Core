@@ -1,0 +1,143 @@
+{
+    "name": "nox/core",
+    "type": "project",
+    "description": "Reusable foundation for secure enterprise applications.",
+    "license": "Apache-2.0",
+    "require": {
+        "php": "^8.1",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-pgsql": "*",
+        "ext-sodium": "*",
+        "codeigniter4/framework": "4.6.5",
+        "cweagans/composer-patches": "2.0.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "10.5.67"
+    },
+    "autoload": {
+        "exclude-from-classmap": [
+            "core/Database/Migrations/"
+        ],
+        "psr-4": {
+            "App\\": "app/",
+            "Config\\": "app/Config/",
+            "Nox\\Core\\": "core/",
+            "Nox\\Modules\\": "modules/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Nox\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": "@php tools/CheckPatches.php",
+        "post-update-cmd": "@php tools/CheckPatches.php",
+        "test": "phpunit",
+        "check": [
+            "@php tools/CheckPatches.php",
+            "@php tools/CheckSource.php",
+            "@php tools/CheckAdvisories.php"
+        ]
+    },
+    "extra": {
+        "patches": {
+            "codeigniter4/framework": [
+                {
+                    "description": "GHSA-2gr4-ppc7-7mhx: ext_in rule trusts only the guessed extension (CVE-2026-48062)",
+                    "url": "patches/codeigniter4-framework/01-GHSA-2gr4-ppc7-7mhx-ext-in.patch"
+                },
+                {
+                    "description": "GHSA-7wmf-pw8j-mc78: Forwarded HTTPS headers trusted from any sender (CVE-2026-63220)",
+                    "url": "patches/codeigniter4-framework/02-GHSA-7wmf-pw8j-mc78-is-secure.patch"
+                },
+                {
+                    "description": "GHSA-9j59-qcxw-q7qm: sanitize_filename() path traversal through backslashes",
+                    "url": "patches/codeigniter4-framework/03-GHSA-9j59-qcxw-q7qm-sanitize-filename.patch"
+                },
+                {
+                    "description": "GHSA-hhmc-q9hp-r662: UploadedFile::move() path traversal through the client file name (CVE-2026-63222)",
+                    "url": "patches/codeigniter4-framework/04-GHSA-hhmc-q9hp-r662-move-traversal.patch"
+                },
+                {
+                    "description": "GHSA-mmj4-63m4-r6h5: is_image and mime_in ignore the client extension (CVE-2026-63223)",
+                    "url": "patches/codeigniter4-framework/05-GHSA-mmj4-63m4-r6h5-image-mime-extension.patch"
+                },
+                {
+                    "description": "GHSA-4hwf-v4mp-hf6c: Upload rules accept trailing dots and embedded PHP extensions",
+                    "url": "patches/codeigniter4-framework/06-GHSA-4hwf-v4mp-hf6c-unsafe-filename.patch"
+                },
+                {
+                    "description": "GHSA-cwxp-v62r-xwx2: One empty entry skips validation of the other files",
+                    "url": "patches/codeigniter4-framework/07-GHSA-cwxp-v62r-xwx2-multi-file.patch"
+                },
+                {
+                    "description": "GHSA-9g9v-xgwj-697h: CURLRequest keeps credentials after an exception",
+                    "url": "patches/codeigniter4-framework/08-GHSA-9g9v-xgwj-697h-curl-credentials.patch"
+                },
+                {
+                    "description": "GHSA-9hf2-g3w9-pfmp: Cache pattern deletion reaches files outside the cache folder",
+                    "url": "patches/codeigniter4-framework/09-GHSA-9hf2-g3w9-pfmp-cache-delete-matching.patch"
+                },
+                {
+                    "description": "GHSA-jv74-fx4h-m63x: Model::replace() ignores the allowed fields",
+                    "url": "patches/codeigniter4-framework/10-GHSA-jv74-fx4h-m63x-model-replace.patch"
+                },
+                {
+                    "description": "GHSA-25rf-99hr-7pmr: SQL injection through named placeholders inside escaped values",
+                    "url": "patches/codeigniter4-framework/11-GHSA-25rf-99hr-7pmr-named-binds.patch"
+                },
+                {
+                    "description": "GHSA-fwrw-3m6c-cwjh: SQL injection through positional placeholders in escaped strings",
+                    "url": "patches/codeigniter4-framework/12-GHSA-fwrw-3m6c-cwjh-positional-binds.patch"
+                },
+                {
+                    "description": "GHSA-r6ww-xrh2-fhv4: Paths are decoded twice, which bypasses dot-segment checks",
+                    "url": "patches/codeigniter4-framework/13-GHSA-r6ww-xrh2-fhv4-uri-double-decoding.patch"
+                },
+                {
+                    "description": "GHSA-q5rv-ww9h-ff7h: Client IP spoofing through X-Forwarded-For",
+                    "url": "patches/codeigniter4-framework/14-GHSA-q5rv-ww9h-ff7h-client-ip.patch"
+                },
+                {
+                    "description": "GHSA-pvrx-9g2r-72cc: SMTP command injection through recipient addresses",
+                    "url": "patches/codeigniter4-framework/15-GHSA-pvrx-9g2r-72cc-smtp-injection.patch"
+                },
+                {
+                    "description": "GHSA-9mvf-vfhw-368r: Oversized Unicode domains exhaust email validation",
+                    "url": "patches/codeigniter4-framework/16-GHSA-9mvf-vfhw-368r-email-length.patch"
+                },
+                {
+                    "description": "GHSA-c588-m3r4-fr4j: Wildcard rules let unvalidated data into getValidated()",
+                    "url": "patches/codeigniter4-framework/17-GHSA-c588-m3r4-fr4j-wildcard-validated.patch"
+                },
+                {
+                    "description": "GHSA-xvgh-pg9q-6xg7: Slow numeric and decimal validation on long input",
+                    "url": "patches/codeigniter4-framework/18-GHSA-xvgh-pg9q-6xg7-numeric-backtracking.patch"
+                }
+            ]
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.1.26",
+            "ext-intl": "8.1.26",
+            "ext-pgsql": "8.1.26",
+            "ext-sodium": "8.1.26"
+        },
+        "allow-plugins": {
+            "cweagans/composer-patches": true
+        },
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "policy": {
+            "advisories": {
+                "block": false
+            }
+        },
+        "audit": {
+            "block-insecure": false
+        }
+    }
+}

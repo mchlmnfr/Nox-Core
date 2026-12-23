@@ -1,0 +1,68 @@
+diff --git a/system/BaseModel.php b/system/BaseModel.php
+index fdc07ba..8c214e4 100644
+--- a/system/BaseModel.php
++++ b/system/BaseModel.php
+@@ -1191,7 +1191,14 @@ abstract class BaseModel
+             return false;
+         }
+ 
+-        $row = (array) $row;
++        $row     = (array) $row;
++        $hasData = $row !== [];
++        $row     = $this->doProtectFieldsForReplace($row);
++
++        if ($hasData && $row === []) {
++            throw DataException::forEmptyDataset('replace');
++        }
++
+         $row = $this->setCreatedField($row, $this->setDate());
+         $row = $this->setUpdatedField($row, $this->setDate());
+ 
+@@ -1331,6 +1338,20 @@ abstract class BaseModel
+         return $this->doProtectFields($row);
+     }
+ 
++    /**
++     * Protects replacement data before generated timestamps are added.
++     *
++     * @param row_array $row
++     *
++     * @return row_array
++     *
++     * @throws DataException
++     */
++    protected function doProtectFieldsForReplace(array $row): array
++    {
++        return $this->doProtectFields($row);
++    }
++
+     /**
+      * Sets the date or current date if null value is passed.
+      *
+diff --git a/system/Model.php b/system/Model.php
+index 60759b9..2a45766 100644
+--- a/system/Model.php
++++ b/system/Model.php
+@@ -833,6 +833,22 @@ class Model extends BaseModel
+         return $row;
+     }
+ 
++    protected function doProtectFieldsForReplace(array $row): array
++    {
++        $primaryKey   = array_intersect_key($row, [$this->primaryKey => true]);
++        $protectedRow = $this->doProtectFields($row);
++
++        // Reject data reduced to an identifier, but preserve explicit identifier-only calls.
++        if ($row !== $primaryKey && array_diff_key($protectedRow, $primaryKey) === []) {
++            throw DataException::forEmptyDataset('replace');
++        }
++
++        $protectedRow += $primaryKey;
++
++        // PostgreSQL's replace() uses the first field to match an existing row.
++        return array_replace(array_intersect_key($row, $protectedRow), $protectedRow);
++    }
++
+     /**
+      * Updates a single record in the database. If an object is provided,
+      * it will attempt to convert it into an array.

@@ -1,0 +1,50 @@
+diff --git a/system/Database/Query.php b/system/Database/Query.php
+index e9d695f..fbb3288 100644
+--- a/system/Database/Query.php
++++ b/system/Database/Query.php
+@@ -621,31 +621,33 @@ class Query implements QueryInterface, Stringable
+     }
+ 
+     /**
+-     * Match bindings
++     * @param array<array-key, array{0: mixed, 1: bool}> $binds
+      */
+     protected function matchSimpleBinds(string $sql, array $binds, int $bindCount, int $ml): string
+     {
+-        if ($c = preg_match_all("/'[^']*'/", $sql, $matches) >= 1) {
+-            $c = preg_match_all('/' . preg_quote($this->bindMarker, '/') . '/i', str_replace($matches[0], str_replace($this->bindMarker, str_repeat(' ', $ml), $matches[0]), $sql, $c), $matches, PREG_OFFSET_CAPTURE);
++        $marker  = $this->bindMarker;
++        $matches = $this->findUnquotedPlaceholders(
++            $sql,
++            $marker[0] ?? '',
++            static fn (string $query, int $position): ?string => strncasecmp(substr($query, $position, $ml), $marker, $ml) === 0
++                ? substr($query, $position, $ml)
++                : null,
++        );
+ 
+-            // Bind values' count must match the count of markers in the query
+-            if ($bindCount !== $c) {
+-                return $sql;
+-            }
+-        } elseif (($c = preg_match_all('/' . preg_quote($this->bindMarker, '/') . '/i', $sql, $matches, PREG_OFFSET_CAPTURE)) !== $bindCount) {
++        // Bind values' count must match the count of markers in the query.
++        if (count($matches) !== $bindCount) {
+             return $sql;
+         }
+ 
+-        do {
+-            $c--;
++        for ($c = $bindCount - 1; $c >= 0; $c--) {
+             $escapedValue = $binds[$c][1] ? $this->db->escape($binds[$c][0]) : $binds[$c][0];
+ 
+             if (is_array($escapedValue)) {
+                 $escapedValue = '(' . implode(',', $escapedValue) . ')';
+             }
+ 
+-            $sql = substr_replace($sql, (string) $escapedValue, $matches[0][$c][1], $ml);
+-        } while ($c !== 0);
++            $sql = substr_replace($sql, (string) $escapedValue, $matches[$c][0], $ml);
++        }
+ 
+         return $sql;
+     }

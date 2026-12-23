@@ -1,0 +1,38 @@
+diff --git a/system/Email/Email.php b/system/Email/Email.php
+index 19282e7..e609f57 100644
+--- a/system/Email/Email.php
++++ b/system/Email/Email.php
+@@ -1581,6 +1581,20 @@ class Email
+             return false;
+         }
+ 
++        // Only SMTP writes raw addresses into protocol commands. Other protocols
++        // pass them through setHeader() or mail(), which neutralize line breaks.
++        if ($this->getProtocol() === 'smtp') {
++            foreach ([$this->recipients, $this->CCArray, $this->BCCArray] as $addresses) {
++                foreach ($addresses as $address) {
++                    if (strpbrk($address, "\r\n") !== false) {
++                        $this->setErrorMessage(lang('Email.invalidAddress', [addcslashes($address, "\r\n")]));
++
++                        return false;
++                    }
++                }
++            }
++        }
++
+         $this->buildHeaders();
+ 
+         if ($this->BCCBatchMode && count($this->BCCArray) > $this->BCCBatchSize) {
+@@ -1949,6 +1963,12 @@ class Email
+      */
+     protected function sendCommand($cmd, $data = '')
+     {
++        if (($cmd === 'from' || $cmd === 'to') && strpbrk($data, "\r\n") !== false) {
++            $this->setErrorMessage(lang('Email.invalidAddress', [addcslashes($data, "\r\n")]));
++
++            return false;
++        }
++
+         switch ($cmd) {
+             case 'hello':
+                 if ($this->SMTPAuth || $this->getEncoding() === '8bit') {

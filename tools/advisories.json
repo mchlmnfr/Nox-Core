@@ -1,0 +1,114 @@
+{
+    "GHSA-2gr4-ppc7-7mhx": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/01-GHSA-2gr4-ppc7-7mhx-ext-in.patch"
+    },
+    "GHSA-7wmf-pw8j-mc78": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/02-GHSA-7wmf-pw8j-mc78-is-secure.patch"
+    },
+    "GHSA-9j59-qcxw-q7qm": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/03-GHSA-9j59-qcxw-q7qm-sanitize-filename.patch"
+    },
+    "GHSA-hhmc-q9hp-r662": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/04-GHSA-hhmc-q9hp-r662-move-traversal.patch"
+    },
+    "GHSA-mmj4-63m4-r6h5": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/05-GHSA-mmj4-63m4-r6h5-image-mime-extension.patch"
+    },
+    "GHSA-4hwf-v4mp-hf6c": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/06-GHSA-4hwf-v4mp-hf6c-unsafe-filename.patch"
+    },
+    "GHSA-cwxp-v62r-xwx2": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/07-GHSA-cwxp-v62r-xwx2-multi-file.patch"
+    },
+    "GHSA-9g9v-xgwj-697h": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/08-GHSA-9g9v-xgwj-697h-curl-credentials.patch"
+    },
+    "GHSA-9hf2-g3w9-pfmp": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/09-GHSA-9hf2-g3w9-pfmp-cache-delete-matching.patch"
+    },
+    "GHSA-jv74-fx4h-m63x": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/10-GHSA-jv74-fx4h-m63x-model-replace.patch"
+    },
+    "GHSA-25rf-99hr-7pmr": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/11-GHSA-25rf-99hr-7pmr-named-binds.patch"
+    },
+    "GHSA-fwrw-3m6c-cwjh": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/12-GHSA-fwrw-3m6c-cwjh-positional-binds.patch"
+    },
+    "GHSA-r6ww-xrh2-fhv4": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/13-GHSA-r6ww-xrh2-fhv4-uri-double-decoding.patch"
+    },
+    "GHSA-q5rv-ww9h-ff7h": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/14-GHSA-q5rv-ww9h-ff7h-client-ip.patch"
+    },
+    "GHSA-pvrx-9g2r-72cc": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/15-GHSA-pvrx-9g2r-72cc-smtp-injection.patch"
+    },
+    "GHSA-9mvf-vfhw-368r": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/16-GHSA-9mvf-vfhw-368r-email-length.patch"
+    },
+    "GHSA-c588-m3r4-fr4j": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/17-GHSA-c588-m3r4-fr4j-wildcard-validated.patch"
+    },
+    "GHSA-xvgh-pg9q-6xg7": {
+        "handling": "patched",
+        "detail": "patches/codeigniter4-framework/18-GHSA-xvgh-pg9q-6xg7-numeric-backtracking.patch"
+    },
+    "GHSA-vgrf-mv2j-gp8w": {
+        "handling": "banned",
+        "detail": "View parser, including renderString()"
+    },
+    "GHSA-4q58-jw8x-8cm7": {
+        "handling": "banned",
+        "detail": "View parser, including renderString()"
+    },
+    "GHSA-c29x-ffjj-8r7x": {
+        "handling": "banned",
+        "detail": "View parser, including renderString()"
+    },
+    "GHSA-5pj5-5pv5-6237": {
+        "handling": "banned",
+        "detail": "View parser, including renderString()"
+    },
+    "GHSA-c9w5-rwh3-7pm9": {
+        "handling": "banned",
+        "detail": "deleteBatch()"
+    },
+    "GHSA-844g-vp44-q5q7": {
+        "handling": "banned",
+        "detail": "deleteBatch()"
+    },
+    "GHSA-364h-j8x6-x34x": {
+        "handling": "banned",
+        "detail": "File sessions"
+    },
+    "GHSA-v2qp-3j3v-5gm5": {
+        "handling": "banned",
+        "detail": "auto_link()"
+    },
+    "GHSA-pjqh-8mjx-prv5": {
+        "handling": "banned",
+        "detail": "Auto Routing"
+    },
+    "GHSA-rfhq-c8m5-9pcq": {
+        "handling": "banned",
+        "detail": "Filters limited to HTTP methods"
+    }
+}

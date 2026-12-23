@@ -1,0 +1,295 @@
+diff --git a/system/Validation/DotArrayFilter.php b/system/Validation/DotArrayFilter.php
+index 62da95c..d360fef 100644
+--- a/system/Validation/DotArrayFilter.php
++++ b/system/Validation/DotArrayFilter.php
+@@ -13,28 +13,22 @@ declare(strict_types=1);
+ 
+ namespace CodeIgniter\Validation;
+ 
+-/**
+- * @see \CodeIgniter\Validation\DotArrayFilterTest
+- */
+ final class DotArrayFilter
+ {
+     /**
+      * Creates a new array with only the elements specified in dot array syntax.
+      *
+-     * @param array $indexes The dot array syntax pattern to use for filtering.
+-     * @param array $array   The array to filter.
++     * @param list<string>            $indexes The dot array syntax pattern to use for filtering.
++     * @param array<array-key, mixed> $array   The array to filter.
+      *
+-     * @return array The filtered array.
++     * @return array<array-key, mixed> The filtered array.
+      */
+     public static function run(array $indexes, array $array): array
+     {
+         $result = [];
+ 
+         foreach ($indexes as $index) {
+-            $segments = preg_split('/(?<!\\\\)\./', $index, -1, PREG_SPLIT_NO_EMPTY);
+-            $segments = array_map(static fn ($key): string => str_replace('\.', '.', $key), $segments);
+-
+-            $filteredArray = self::filter($segments, $array);
++            $filteredArray = self::filter(self::parseIndex($index), $array);
+ 
+             if ($filteredArray !== []) {
+                 $result = array_replace_recursive($result, $filteredArray);
+@@ -44,13 +38,25 @@ final class DotArrayFilter
+         return $result;
+     }
+ 
++    /**
++     * @internal
++     *
++     * @return list<string>
++     */
++    public static function parseIndex(string $index): array
++    {
++        $segments = preg_split('/(?<!\\\\)\./', $index, -1, PREG_SPLIT_NO_EMPTY);
++
++        return array_map(static fn ($key): string => str_replace('\.', '.', $key), $segments);
++    }
++
+     /**
+      * Used by `run()` to recursively filter the array with wildcards.
+      *
+-     * @param array $indexes The dot array syntax pattern to use for filtering.
+-     * @param array $array   The array to filter.
++     * @param list<string>            $indexes The dot array syntax pattern to use for filtering.
++     * @param array<array-key, mixed> $array   The array to filter.
+      *
+-     * @return array The filtered array.
++     * @return array<array-key, mixed> The filtered array.
+      */
+     private static function filter(array $indexes, array $array): array
+     {
+@@ -62,8 +68,9 @@ final class DotArrayFilter
+         // Get the current index
+         $currentIndex = array_shift($indexes);
+ 
+-        // If the current index doesn't exist and is not a wildcard, return an empty array
+-        if (! isset($array[$currentIndex]) && $currentIndex !== '*') {
++        // If the current index doesn't exist and is not a wildcard, return an empty array.
++        // Use array_key_exists() so explicit null values are preserved.
++        if ($currentIndex !== '*' && ! array_key_exists($currentIndex, $array)) {
+             return [];
+         }
+ 
+@@ -88,9 +95,9 @@ final class DotArrayFilter
+             return $result;
+         }
+ 
+-        // If this is the last index, return the value
++        // If this is the last index, return the value as-is, including null.
+         if ($indexes === []) {
+-            return [$currentIndex => $array[$currentIndex] ?? []];
++            return [$currentIndex => $array[$currentIndex]];
+         }
+ 
+         // If the current value is an array, recursively filter it
+diff --git a/system/Validation/Validation.php b/system/Validation/Validation.php
+index 37cf552..294bac6 100644
+--- a/system/Validation/Validation.php
++++ b/system/Validation/Validation.php
+@@ -170,13 +170,18 @@ class Validation implements ValidationInterface
+             }
+ 
+             if (str_contains($field, '*')) {
+-                $flattenedArray = array_flatten_with_dots($data);
+-
+-                $values = array_filter(
+-                    $flattenedArray,
+-                    static fn ($key): bool => preg_match(self::getRegex($field), $key) === 1,
+-                    ARRAY_FILTER_USE_KEY,
+-                );
++                $segments       = DotArrayFilter::parseIndex($field);
++                $existingValues = $this->collectExistingPaths($segments, $this->data);
++                $values         = $existingValues;
++
++                // Emit null for every leaf path that is structurally reachable
++                // but whose key is absent from the data. This mirrors the
++                // non-wildcard behaviour where a missing key is treated as null,
++                // so that all rules behave consistently regardless of whether
++                // the field uses a wildcard or not.
++                foreach ($this->walkForAllPossiblePaths($segments, $this->data, '') as $path) {
++                    $values[$path] = null;
++                }
+ 
+                 // if keys not found
+                 $values = $values !== [] ? $values : [$field => null];
+@@ -194,7 +199,13 @@ class Validation implements ValidationInterface
+             if (str_contains($field, '*')) {
+                 // Process multiple fields
+                 foreach ($values as $dotField => $value) {
+-                    $this->processRules($dotField, $setup['label'] ?? $field, $value, $rules, $data, $field);
++                    // A concrete path collected from the data exists even if its
++                    // key contains dots or is empty. Do not let if_exist skip it.
++                    $fieldRules = in_array('if_exist', $rules, true) && array_key_exists($dotField, $existingValues)
++                        ? array_filter($rules, static fn ($rule): bool => $rule !== 'if_exist')
++                        : $rules;
++
++                    $this->processRules($dotField, $setup['label'] ?? $field, $value, $fieldRules, $data, $field);
+                 }
+             } else {
+                 // Process single field
+@@ -220,10 +231,17 @@ class Validation implements ValidationInterface
+      */
+     private static function getRegex(string $field): string
+     {
++        // Concrete wildcard keys escape dots and backslashes in error paths.
++        $segment = '(?:\\\\[.\\\\]|[^.\\\\]++)*+';
++
++        if ($field === '*') {
++            return '/\A' . $segment . '\z/';
++        }
++
+         return '/\A'
+             . str_replace(
+                 ['\.\*', '\*\.'],
+-                ['\.[^.]+', '[^.]+\.'],
++                ['\.' . $segment, $segment . '\.'],
+                 preg_quote($field, '/'),
+             )
+             . '\z/';
+@@ -977,6 +995,140 @@ class Validation implements ValidationInterface
+         return array_unique($rules);
+     }
+ 
++    /**
++     * @param list<string> $segments
++     *
++     * @return array<string, mixed>
++     */
++    private function collectExistingPaths(array $segments, mixed $current): array
++    {
++        $result = [];
++        $this->collectExistingPathValues($segments, 0, $current, '', $result);
++
++        return $result;
++    }
++
++    /**
++     * @param list<string>         $segments
++     * @param array<string, mixed> $result
++     */
++    private function collectExistingPathValues(
++        array $segments,
++        int $index,
++        mixed $current,
++        string $prefix,
++        array &$result,
++    ): void {
++        if ($index === count($segments)) {
++            $result[$prefix] = $current;
++
++            return;
++        }
++
++        if (! is_array($current)) {
++            return;
++        }
++
++        $segment = $segments[$index];
++
++        if ($segment === '*') {
++            foreach ($current as $key => $value) {
++                $path = ($index > 0 ? $prefix . '.' : '') . self::escapePathSegment($key);
++                $this->collectExistingPathValues($segments, $index + 1, $value, $path, $result);
++            }
++
++            return;
++        }
++
++        if (array_key_exists($segment, $current)) {
++            $path = ($index > 0 ? $prefix . '.' : '') . self::escapePathSegment($segment);
++            $this->collectExistingPathValues($segments, $index + 1, $current[$segment], $path, $result);
++        }
++    }
++
++    private static function escapePathSegment(int|string $segment): string
++    {
++        return str_replace(['\\', '.'], ['\\\\', '\\.'], (string) $segment);
++    }
++
++    /**
++     * Entry point: allocates a single accumulator and delegates to the
++     * recursive collector, so no intermediate arrays are built or unpacked.
++     *
++     * @param list<string> $segments
++     *
++     * @return list<string>
++     */
++    private function walkForAllPossiblePaths(array $segments, mixed $current, string $prefix): array
++    {
++        $result = [];
++        $this->collectMissingPaths($segments, 0, count($segments), $current, $prefix, $result);
++
++        return $result;
++    }
++
++    /**
++     * Recursively walks the data structure, expanding wildcard segments over
++     * all array keys, and appends to $result by reference. Only concrete leaf
++     * paths where the key is genuinely absent are recorded - intermediate
++     * missing segments are silently skipped so `*` never appears in a result.
++     *
++     * @param list<string> $segments
++     * @param int<0, max>  $segmentCount
++     * @param list<string> $result
++     */
++    private function collectMissingPaths(
++        array $segments,
++        int $index,
++        int $segmentCount,
++        mixed $current,
++        string $prefix,
++        array &$result,
++    ): void {
++        if ($index >= $segmentCount) {
++            // Successfully navigated every segment - the path exists in the data.
++            return;
++        }
++
++        $segment   = $segments[$index];
++        $nextIndex = $index + 1;
++
++        if ($segment === '*') {
++            if (! is_array($current)) {
++                return;
++            }
++
++            foreach ($current as $key => $value) {
++                $keyPrefix = ($index > 0 ? $prefix . '.' : '') . self::escapePathSegment($key);
++
++                // Non-array elements with remaining segments are a structural
++                // mismatch (e.g. scalar siblings) - skip.
++                if (! is_array($value) && $nextIndex < $segmentCount) {
++                    continue;
++                }
++
++                $this->collectMissingPaths($segments, $nextIndex, $segmentCount, $value, $keyPrefix, $result);
++            }
++
++            return;
++        }
++
++        $newPrefix = ($index > 0 ? $prefix . '.' : '') . self::escapePathSegment($segment);
++
++        if (! is_array($current) || ! array_key_exists($segment, $current)) {
++            // Only record a missing path for the leaf key. When an intermediate
++            // segment is absent there is nothing to validate in that branch,
++            // so skip it to avoid false-positive errors.
++            if ($nextIndex === $segmentCount) {
++                $result[] = $newPrefix;
++            }
++
++            return;
++        }
++
++        $this->collectMissingPaths($segments, $nextIndex, $segmentCount, $current[$segment], $newPrefix, $result);
++    }
++
+     /**
+      * Resets the class to a blank slate. Should be called whenever
+      * you need to process more than one array.

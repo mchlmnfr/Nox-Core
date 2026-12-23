@@ -1,0 +1,49 @@
+diff --git a/system/HTTP/SiteURIFactory.php b/system/HTTP/SiteURIFactory.php
+index 483c3de..b4c0287 100644
+--- a/system/HTTP/SiteURIFactory.php
++++ b/system/HTTP/SiteURIFactory.php
+@@ -95,6 +95,7 @@ final class SiteURIFactory
+         $routePath = match ($protocol) {
+             'REQUEST_URI'  => $this->parseRequestURI(),
+             'QUERY_STRING' => $this->parseQueryString(),
++            'PATH_INFO'    => $this->parsePathInfo() ?? $this->parseRequestURI(),
+             default        => $this->superglobals->server($protocol) ?? $this->parseRequestURI(),
+         };
+ 
+@@ -176,6 +177,19 @@ final class SiteURIFactory
+         return URI::removeDotSegments($path);
+     }
+ 
++    /**
++     * PATH_INFO is already URL-decoded by the web server. Preserve any literal
++     * percent signs so URI normalization does not decode them again.
++     *
++     * @return string|null The route path (before normalization).
++     */
++    private function parsePathInfo(): ?string
++    {
++        $path = $this->superglobals->server('PATH_INFO');
++
++        return $path === null ? null : str_replace('%', '%25', $path);
++    }
++
+     /**
+      * Will parse QUERY_STRING and automatically detect the URI from it.
+      *
+diff --git a/system/HTTP/URI.php b/system/HTTP/URI.php
+index 6045f0f..c79eccc 100644
+--- a/system/HTTP/URI.php
++++ b/system/HTTP/URI.php
+@@ -1028,9 +1028,10 @@ class URI implements Stringable
+             $path = '/' . $path;
+         }
+ 
+-        // Encode characters
++        // Encode characters, including percent signs left after decoding once.
++        // Otherwise the router could decode a remaining %XX sequence again.
+         $path = preg_replace_callback(
+-            '/(?:[^' . static::CHAR_UNRESERVED . ':@&=\+\$,\/;%]+|%(?![A-Fa-f0-9]{2}))/',
++            '/[^' . static::CHAR_UNRESERVED . ':@&=\+\$,\/;]+/',
+             static fn (array $matches): string => rawurlencode($matches[0]),
+             $path,
+         );

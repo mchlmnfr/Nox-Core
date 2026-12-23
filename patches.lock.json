@@ -1,0 +1,187 @@
+{
+    "_hash": "6d2c9efa35e58268ebd76748668113dfe7a25cf2eddc528bfd98d9cdfa6302a1",
+    "patches": {
+        "codeigniter4/framework": [
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-2gr4-ppc7-7mhx: ext_in rule trusts only the guessed extension (CVE-2026-48062)",
+                "url": "patches/codeigniter4-framework/01-GHSA-2gr4-ppc7-7mhx-ext-in.patch",
+                "sha256": "7cfb850ebfe0e007509c57785f0beb18f63614cfa0cbe39dd643ea108ab2e21b",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-7wmf-pw8j-mc78: Forwarded HTTPS headers trusted from any sender (CVE-2026-63220)",
+                "url": "patches/codeigniter4-framework/02-GHSA-7wmf-pw8j-mc78-is-secure.patch",
+                "sha256": "18fcab89809d4fc346d6e5e180008bf73b6e4e8d2314a1b24a53b514634262fb",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-9j59-qcxw-q7qm: sanitize_filename() path traversal through backslashes",
+                "url": "patches/codeigniter4-framework/03-GHSA-9j59-qcxw-q7qm-sanitize-filename.patch",
+                "sha256": "b4eb967a171e8df9c7192777a271260b05dc4676ca68d96620be56fb440b830e",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-hhmc-q9hp-r662: UploadedFile::move() path traversal through the client file name (CVE-2026-63222)",
+                "url": "patches/codeigniter4-framework/04-GHSA-hhmc-q9hp-r662-move-traversal.patch",
+                "sha256": "c9f63a934011e570efca082d195bbe2f0caf5ccdd500e01fff2ddbdaa67469ce",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-mmj4-63m4-r6h5: is_image and mime_in ignore the client extension (CVE-2026-63223)",
+                "url": "patches/codeigniter4-framework/05-GHSA-mmj4-63m4-r6h5-image-mime-extension.patch",
+                "sha256": "8136be5a62cbbe3e0c281b5c35ffcc614c56b03a6271ee16d1ecefd11ee36e75",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-4hwf-v4mp-hf6c: Upload rules accept trailing dots and embedded PHP extensions",
+                "url": "patches/codeigniter4-framework/06-GHSA-4hwf-v4mp-hf6c-unsafe-filename.patch",
+                "sha256": "38b36420fc193b67d0020b500a1e917aa18cd636c83688b66069067dcab14cbd",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-cwxp-v62r-xwx2: One empty entry skips validation of the other files",
+                "url": "patches/codeigniter4-framework/07-GHSA-cwxp-v62r-xwx2-multi-file.patch",
+                "sha256": "a0c012ce296f0690dbeef6e8d919acbd5554ab33ff7eb888182238b5666ee892",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-9g9v-xgwj-697h: CURLRequest keeps credentials after an exception",
+                "url": "patches/codeigniter4-framework/08-GHSA-9g9v-xgwj-697h-curl-credentials.patch",
+                "sha256": "93f46fd74a04e621eb005ca5e46351295f269776bb870a810f0864d46fd5dcc6",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-9hf2-g3w9-pfmp: Cache pattern deletion reaches files outside the cache folder",
+                "url": "patches/codeigniter4-framework/09-GHSA-9hf2-g3w9-pfmp-cache-delete-matching.patch",
+                "sha256": "a8ea3e50e8b41c842537f27e811a06f0134cc7014cbfcde179e2f06ce80f5b2a",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-jv74-fx4h-m63x: Model::replace() ignores the allowed fields",
+                "url": "patches/codeigniter4-framework/10-GHSA-jv74-fx4h-m63x-model-replace.patch",
+                "sha256": "56033477b1f1c9220132da15fe35dd1baa1a168d0b89f929780d6a378b6f7c64",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-25rf-99hr-7pmr: SQL injection through named placeholders inside escaped values",
+                "url": "patches/codeigniter4-framework/11-GHSA-25rf-99hr-7pmr-named-binds.patch",
+                "sha256": "bfc0197f0ddf7abae0a789ce40d10e58bf31050d7167279dbe849c73d472e573",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-fwrw-3m6c-cwjh: SQL injection through positional placeholders in escaped strings",
+                "url": "patches/codeigniter4-framework/12-GHSA-fwrw-3m6c-cwjh-positional-binds.patch",
+                "sha256": "d90971bc0abda2000008cb9a1678152296a2efbdff871497d20e889e579f26f6",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-r6ww-xrh2-fhv4: Paths are decoded twice, which bypasses dot-segment checks",
+                "url": "patches/codeigniter4-framework/13-GHSA-r6ww-xrh2-fhv4-uri-double-decoding.patch",
+                "sha256": "4e3478aa4857f96c8e1fd7d426acdc4bf68d5806565c68f1de322b88fc45dee6",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-q5rv-ww9h-ff7h: Client IP spoofing through X-Forwarded-For",
+                "url": "patches/codeigniter4-framework/14-GHSA-q5rv-ww9h-ff7h-client-ip.patch",
+                "sha256": "9b734579677f994c1cb8a7dc49ee897071a0117ba228fc29ec1a81969cb6b4cd",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-pvrx-9g2r-72cc: SMTP command injection through recipient addresses",
+                "url": "patches/codeigniter4-framework/15-GHSA-pvrx-9g2r-72cc-smtp-injection.patch",
+                "sha256": "63cb2f96c99e79dcb5ec90aa1933563ed7a98ad1d17edfd95f2381129bc66154",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-9mvf-vfhw-368r: Oversized Unicode domains exhaust email validation",
+                "url": "patches/codeigniter4-framework/16-GHSA-9mvf-vfhw-368r-email-length.patch",
+                "sha256": "b2c8e80a77ee84f9390a11e904d8f489119eac12fd41990ed8363649ccba20f9",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-c588-m3r4-fr4j: Wildcard rules let unvalidated data into getValidated()",
+                "url": "patches/codeigniter4-framework/17-GHSA-c588-m3r4-fr4j-wildcard-validated.patch",
+                "sha256": "26335134c124edb8bd8669fc840a62a15f4284ffbe0ba46d103821a8ee6b40ed",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            },
+            {
+                "package": "codeigniter4/framework",
+                "description": "GHSA-xvgh-pg9q-6xg7: Slow numeric and decimal validation on long input",
+                "url": "patches/codeigniter4-framework/18-GHSA-xvgh-pg9q-6xg7-numeric-backtracking.patch",
+                "sha256": "013a7882f40e40e6b70ceb93362cb4c85a78ace183b863f0528e7fa90d1318c7",
+                "depth": 1,
+                "extra": {
+                    "provenance": "root"
+                }
+            }
+        ]
+    }
+}

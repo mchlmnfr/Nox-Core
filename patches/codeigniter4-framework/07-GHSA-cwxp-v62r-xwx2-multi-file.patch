@@ -1,0 +1,66 @@
+diff --git a/system/Validation/StrictRules/FileRules.php b/system/Validation/StrictRules/FileRules.php
+index 91079a4..951c107 100644
+--- a/system/Validation/StrictRules/FileRules.php
++++ b/system/Validation/StrictRules/FileRules.php
+@@ -104,7 +104,7 @@ class FileRules
+             }
+ 
+             if ($file->getError() === UPLOAD_ERR_NO_FILE) {
+-                return true;
++                continue;
+             }
+ 
+             if ($file->getError() === UPLOAD_ERR_INI_SIZE) {
+@@ -141,7 +141,7 @@ class FileRules
+             }
+ 
+             if ($file->getError() === UPLOAD_ERR_NO_FILE) {
+-                return true;
++                continue;
+             }
+ 
+             // We know that our mimes list always has the first mime
+@@ -185,7 +185,7 @@ class FileRules
+             }
+ 
+             if ($file->getError() === UPLOAD_ERR_NO_FILE) {
+-                return true;
++                continue;
+             }
+ 
+             if (! in_array($file->getMimeType(), $params, true)) {
+@@ -225,7 +225,7 @@ class FileRules
+             }
+ 
+             if ($file->getError() === UPLOAD_ERR_NO_FILE) {
+-                return true;
++                continue;
+             }
+ 
+             // Check the real filename extension, not only the guessed extension.
+@@ -269,7 +269,11 @@ class FileRules
+             }
+ 
+             if ($file->getError() === UPLOAD_ERR_NO_FILE) {
+-                return true;
++                continue;
++            }
++
++            if ($file->getError() !== UPLOAD_ERR_OK) {
++                return false;
+             }
+ 
+             // Get Parameter sizes
+@@ -317,7 +321,11 @@ class FileRules
+             }
+ 
+             if ($file->getError() === UPLOAD_ERR_NO_FILE) {
+-                return true;
++                continue;
++            }
++
++            if ($file->getError() !== UPLOAD_ERR_OK) {
++                return false;
+             }
+ 
+             // Get Parameter sizes

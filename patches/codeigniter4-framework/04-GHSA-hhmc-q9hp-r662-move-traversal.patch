@@ -1,0 +1,21 @@
+diff --git a/system/HTTP/Files/UploadedFile.php b/system/HTTP/Files/UploadedFile.php
+index b439230..774a481 100644
+--- a/system/HTTP/Files/UploadedFile.php
++++ b/system/HTTP/Files/UploadedFile.php
+@@ -142,7 +142,15 @@ class UploadedFile extends File implements UploadedFileInterface
+             throw HTTPException::forInvalidFile();
+         }
+ 
+-        $name ??= $this->getName();
++        if ($name === null) {
++            helper('security');
++            $name = sanitize_filename($this->getName());
++        }
++
++        // Windows may store these names under a different filename or in an NTFS stream.
++        if (is_windows() && (rtrim($name, '. ') !== $name || str_contains($name, ':'))) {
++            throw HTTPException::forMoveFailed(basename($this->path), $targetPath, 'The file name is not allowed.');
++        }
+         $destination = $overwrite ? $targetPath . $name : $this->getDestination($targetPath . $name);
+ 
+         try {
