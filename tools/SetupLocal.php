@@ -72,6 +72,12 @@ $user     = Ask('Administrator name', 'postgres');
 $password = Ask('Administrator password');
 $admin    = Connect($host, $port, $user, $password, 'postgres') ?? Stop('Cannot connect to PostgreSQL. Check that it runs and that the password is right.');
 
+// To need full rights before anything is created
+if (pg_fetch_result(pg_query($admin, "SELECT current_setting('is_superuser')"), 0, 0) !== 'on')
+{
+    Stop("{$user} is not a PostgreSQL superuser, so nothing was changed. Start again and use the postgres account.");
+}
+
 // To leave an existing database or account alone
 if (pg_num_rows(pg_query_params($admin, 'SELECT datname FROM pg_database WHERE datname = $1', [DATABASE_NAME])) > 0)
 {
